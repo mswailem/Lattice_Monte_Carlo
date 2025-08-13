@@ -1,0 +1,98 @@
+[
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -std=gnu++17 -fopenmp -o CMakeFiles/main.dir/src/main.cpp.o -c /home/mswailem/personal_projects/popDyn/src/main.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/main.cpp",
+  "output": "CMakeFiles/main.dir/src/main.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -std=gnu++17 -fopenmp -o CMakeFiles/main.dir/src/Lattice.cpp.o -c /home/mswailem/personal_projects/popDyn/src/Lattice.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/Lattice.cpp",
+  "output": "CMakeFiles/main.dir/src/Lattice.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -std=gnu++17 -fopenmp -o CMakeFiles/main.dir/src/Species.cpp.o -c /home/mswailem/personal_projects/popDyn/src/Species.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/Species.cpp",
+  "output": "CMakeFiles/main.dir/src/Species.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -std=gnu++17 -fopenmp -o CMakeFiles/main.dir/src/IOHandler.cpp.o -c /home/mswailem/personal_projects/popDyn/src/IOHandler.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/IOHandler.cpp",
+  "output": "CMakeFiles/main.dir/src/IOHandler.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -std=gnu++17 -fopenmp -o CMakeFiles/main.dir/src/Reaction.cpp.o -c /home/mswailem/personal_projects/popDyn/src/Reaction.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/Reaction.cpp",
+  "output": "CMakeFiles/main.dir/src/Reaction.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -std=gnu++17 -fopenmp -o CMakeFiles/debugging.dir/src/debugging.cpp.o -c /home/mswailem/personal_projects/popDyn/src/debugging.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/debugging.cpp",
+  "output": "CMakeFiles/debugging.dir/src/debugging.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -std=gnu++17 -fopenmp -o CMakeFiles/debugging.dir/src/Lattice.cpp.o -c /home/mswailem/personal_projects/popDyn/src/Lattice.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/Lattice.cpp",
+  "output": "CMakeFiles/debugging.dir/src/Lattice.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -std=gnu++17 -fopenmp -o CMakeFiles/debugging.dir/src/Species.cpp.o -c /home/mswailem/personal_projects/popDyn/src/Species.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/Species.cpp",
+  "output": "CMakeFiles/debugging.dir/src/Species.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -std=gnu++17 -fopenmp -o CMakeFiles/debugging.dir/src/IOHandler.cpp.o -c /home/mswailem/personal_projects/popDyn/src/IOHandler.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/IOHandler.cpp",
+  "output": "CMakeFiles/debugging.dir/src/IOHandler.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -std=gnu++17 -fopenmp -o CMakeFiles/debugging.dir/src/Reaction.cpp.o -c /home/mswailem/personal_projects/popDyn/src/Reaction.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/Reaction.cpp",
+  "output": "CMakeFiles/debugging.dir/src/Reaction.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -I/home/mswailem/personal_projects/popDyn/lib/cxxopts -std=gnu++17 -o CMakeFiles/coagulation.dir/examples/coagulation.cpp.o -c /home/mswailem/personal_projects/popDyn/examples/coagulation.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/examples/coagulation.cpp",
+  "output": "CMakeFiles/coagulation.dir/examples/coagulation.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -I/home/mswailem/personal_projects/popDyn/lib/cxxopts -std=gnu++17 -o CMakeFiles/coagulation.dir/src/Lattice.cpp.o -c /home/mswailem/personal_projects/popDyn/src/Lattice.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/Lattice.cpp",
+  "output": "CMakeFiles/coagulation.dir/src/Lattice.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -I/home/mswailem/personal_projects/popDyn/lib/cxxopts -std=gnu++17 -o CMakeFiles/coagulation.dir/src/Species.cpp.o -c /home/mswailem/personal_projects/popDyn/src/Species.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/Species.cpp",
+  "output": "CMakeFiles/coagulation.dir/src/Species.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -I/home/mswailem/personal_projects/popDyn/lib/cxxopts -std=gnu++17 -o CMakeFiles/coagulation.dir/src/IOHandler.cpp.o -c /home/mswailem/personal_projects/popDyn/src/IOHandler.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/IOHandler.cpp",
+  "output": "CMakeFiles/coagulation.dir/src/IOHandler.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -I/home/mswailem/personal_projects/popDyn/lib/cxxopts -std=gnu++17 -o CMakeFiles/coagulation.dir/src/Reaction.cpp.o -c /home/mswailem/personal_projects/popDyn/src/Reaction.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/src/Reaction.cpp",
+  "output": "CMakeFiles/coagulation.dir/src/Reaction.cpp.o"
+},
+{
+  "directory": "/home/mswailem/personal_projects/popDyn/build",
+  "command": "/usr/bin/c++  -I/home/mswailem/personal_projects/popDyn/build -I/home/mswailem/personal_projects/popDyn -I/home/mswailem/personal_projects/popDyn/include -std=gnu++17 -o CMakeFiles/correlations.dir/scripts/correlations.cpp.o -c /home/mswailem/personal_projects/popDyn/scripts/correlations.cpp",
+  "file": "/home/mswailem/personal_projects/popDyn/scripts/correlations.cpp",
+  "output": "CMakeFiles/correlations.dir/scripts/correlations.cpp.o"
+}
+]
