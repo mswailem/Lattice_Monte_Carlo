@@ -1,0 +1,16 @@
+build/
+
+# Output
+*.csv
+output/
+plots/
+
+# System specific
+.DS_Store
+Thumbs.db
+
+# Environment and secrets (important to keep these out!)
+.env
+
+# From LSP
+.cache/
