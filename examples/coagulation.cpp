@@ -26,9 +26,9 @@ int main (int argc, char *argv[]) {
 	if (!out_path.empty()) {
 		file_provided = true;
 		/* io.set_output_files({"lattice", "reactions"}); */
-		io.set_output_files({"N"});
+		io.set_output_loggers({"N"});
 	} else {
-		io.set_output_files({"reactions"});
+		io.set_output_loggers({"reactions"});
 	}
 	Lattice l(u_args["d"].as<int>(), u_args["L"].as<int>(), 1, 1);
 	Species s(true, u_args["n0"].as<int>());

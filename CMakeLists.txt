@@ -5,11 +5,16 @@ project(population_dynamics)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
 
 # --- Dependencies ---
 add_library(cxxopts INTERFACE)
 target_include_directories(cxxopts INTERFACE lib/cxxopts/)
+add_library(spdlog INTERFACE)
+target_include_directories(spdlog INTERFACE lib/spdlog/include)
+add_library(fmt INTERFACE)
+target_include_directories(fmt INTERFACE lib/fmt/include)
 
 # 2. Find OpenMP
 # NOTE: Remove OpenMP If I end up not using it
@@ -61,6 +66,16 @@ target_include_directories(coagulation PRIVATE include)
 target_include_directories(correlations PRIVATE include)
 
 target_link_libraries(coagulation PRIVATE cxxopts)
+target_link_libraries(coagulation PRIVATE spdlog)
+target_link_libraries(main PRIVATE spdlog)
+target_link_libraries(debugging PRIVATE spdlog)
+target_link_libraries(correlations PRIVATE spdlog)
+
+target_link_libraries(coagulation PRIVATE fmt)
+target_link_libraries(main PRIVATE fmt)
+target_link_libraries(debugging PRIVATE fmt)
+target_link_libraries(correlations PRIVATE fmt)
+
 
 # Link OpenMP if found
 # NOTE: Remove OpenMP If I end up not using it

@@ -13,9 +13,9 @@ class Reaction {
 		Reaction(std::string name, std::function<bool(Lattice &lattice, Species &species)> condition, std::function<void(Lattice &lattice, Species &species)> change_state, double propensity);
 		~Reaction();
 		void execute(Lattice &lattice, Species &species); // Function to execture the reaction
-		double get_propensity() { return m_propensity; }
-		std::string get_name() { return m_name; }
-		int get_number() { return m_number; }
+		double get_propensity() const { return m_propensity; }
+		std::string get_name() const { return m_name; }
+		int get_number() const { return m_number; }
 		void reset_number() { m_number = 0; }
 
 	private:
