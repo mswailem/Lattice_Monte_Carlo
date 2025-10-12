@@ -1,3 +1,0 @@
-/home/mswailem/personal_projects/popDyn/web_build/CMakeFiles/coagulation_wasm.dir
-/home/mswailem/personal_projects/popDyn/web_build/CMakeFiles/edit_cache.dir
-/home/mswailem/personal_projects/popDyn/web_build/CMakeFiles/rebuild_cache.dir
