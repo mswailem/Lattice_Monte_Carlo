@@ -7,86 +7,122 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
+include(FetchContent)
 
 # --- Dependencies ---
 add_library(cxxopts INTERFACE)
 target_include_directories(cxxopts INTERFACE lib/cxxopts/)
+
 add_library(spdlog INTERFACE)
 target_include_directories(spdlog INTERFACE lib/spdlog/include)
-add_library(fmt INTERFACE)
-target_include_directories(fmt INTERFACE lib/fmt/include)
 
-# 2. Find OpenMP
-# NOTE: Remove OpenMP If I end up not using it
-find_package(OpenMP)
-if(NOT OpenMP_CXX_FOUND)
-    message(SEND_ERROR "OpenMP could not be found. Please ensure it is installed and try again.")
+target_compile_definitions(spdlog INTERFACE SPDLOG_HEADER_ONLY)
+
+# --- WebAssembly Target ---
+if (CMAKE_TOOLCHAIN_FILE AND CMAKE_TOOLCHAIN_FILE MATCHES "emsdk")
+    # --- WebAssembly Target ---
+    message(STATUS "Building for WebAssembly with Emscripten")
+
+	FetchContent_Declare(
+		libhdf5-wasm
+		SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/deps/HDF5-1.14.6"
+	)
+	FetchContent_MakeAvailable(libhdf5-wasm)
+	set(HDF5_DIR ${libhdf5-wasm_SOURCE_DIR}/cmake)
+	find_package(HDF5 REQUIRED CONFIG)
+	add_library(highfive INTERFACE)
+	target_include_directories(highfive INTERFACE lib/highfive/include)
+
+    add_executable(coagulation_wasm
+        examples/coagulation.cpp
+        src/Lattice.cpp
+        src/Species.cpp
+        src/IOHandler.cpp
+        src/Reaction.cpp
+	)
+
+	target_include_directories(coagulation_wasm PRIVATE include)
+    # Link against the targets provided by libhdf5-wasm and our header-only libs
+    target_link_libraries(coagulation_wasm hdf5_hl_cpp-static hdf5_cpp-static cxxopts spdlog highfive)
+
+    set_target_properties(coagulation_wasm PROPERTIES
+        OUTPUT_NAME "coagulation"
+        SUFFIX ".js"
+    )
+    
+    target_link_options(coagulation_wasm PRIVATE
+        -O3
+        "-sEXPORTED_RUNTIME_METHODS=['FS','callMain']"
+        "-sMODULARIZE=1"
+        "-sALLOW_MEMORY_GROWTH=1"
+    )
+
 else()
-    message(STATUS "Found OpenMP.")
+	message(STATUS "Building for Native Target")
+
+	add_library(highfive INTERFACE)
+	target_include_directories(highfive INTERFACE lib/highfive/include)
+
+	find_package(HDF5 COMPONENTS CXX REQUIRED)
+
+	# --- Source Files ---
+	add_executable(coagulation)
+	target_sources(coagulation PRIVATE
+		examples/coagulation.cpp
+		src/Lattice.cpp
+		src/Species.cpp
+		src/IOHandler.cpp
+		src/Reaction.cpp
+	)
+
+	add_executable(birth_death)
+	target_sources(birth_death PRIVATE
+		examples/birth_death.cpp
+		src/Lattice.cpp
+		src/Species.cpp
+		src/IOHandler.cpp
+		src/Reaction.cpp
+	)
+
+	add_executable(annihilation)
+	target_sources(annihilation PRIVATE
+		examples/annihilation.cpp
+		src/Lattice.cpp
+		src/Species.cpp
+		src/IOHandler.cpp
+		src/Reaction.cpp
+	)
+
+	add_executable(pred_prey)
+	target_sources(pred_prey PRIVATE
+		examples/pred_prey.cpp
+		src/Lattice.cpp
+		src/Species.cpp
+		src/IOHandler.cpp
+		src/Reaction.cpp
+	)
+
+	add_executable(may_leonard)
+	target_sources(may_leonard PRIVATE
+		examples/may_leonard.cpp
+		src/Lattice.cpp
+		src/Species.cpp
+		src/IOHandler.cpp
+		src/Reaction.cpp
+	)
+
+	# --- Linking Libraries ---
+	# Link the necessary libraries to each target
+	target_include_directories(coagulation PRIVATE include)
+	target_include_directories(birth_death PRIVATE include)
+	target_include_directories(annihilation PRIVATE include)
+	target_include_directories(pred_prey PRIVATE include)
+	target_include_directories(may_leonard PRIVATE include)
+
+	target_link_libraries(coagulation PRIVATE cxxopts spdlog HDF5::HDF5 highfive)
+	target_link_libraries(birth_death PRIVATE cxxopts spdlog HDF5::HDF5 highfive)
+	target_link_libraries(annihilation PRIVATE cxxopts spdlog HDF5::HDF5 highfive)
+	target_link_libraries(pred_prey PRIVATE cxxopts spdlog HDF5::HDF5 highfive)
+	target_link_libraries(may_leonard PRIVATE cxxopts spdlog HDF5::HDF5 highfive)
+
 endif()
-
-# --- Source Files ---
-add_executable(main)
-target_sources(main PRIVATE
-    src/main.cpp
-    src/Lattice.cpp
-    src/Species.cpp
-    src/IOHandler.cpp
-    src/Reaction.cpp
-)
-
-add_executable(debugging)
-target_sources(debugging PRIVATE
-    src/debugging.cpp
-    src/Lattice.cpp
-    src/Species.cpp
-    src/IOHandler.cpp
-    src/Reaction.cpp
-)
-
-add_executable(coagulation)
-target_sources(coagulation PRIVATE
-    examples/coagulation.cpp
-    src/Lattice.cpp
-    src/Species.cpp
-    src/IOHandler.cpp
-    src/Reaction.cpp
-)
-
-add_executable(correlations)
-target_sources(correlations PRIVATE
-    scripts/correlations.cpp
-)
-
-# --- Linking Libraries ---
-# Link the necessary libraries to each target
-target_include_directories(main PRIVATE include)
-target_include_directories(debugging PRIVATE include)
-target_include_directories(coagulation PRIVATE include)
-target_include_directories(correlations PRIVATE include)
-
-target_link_libraries(coagulation PRIVATE cxxopts)
-target_link_libraries(coagulation PRIVATE spdlog)
-target_link_libraries(main PRIVATE spdlog)
-target_link_libraries(debugging PRIVATE spdlog)
-target_link_libraries(correlations PRIVATE spdlog)
-
-target_link_libraries(coagulation PRIVATE fmt)
-target_link_libraries(main PRIVATE fmt)
-target_link_libraries(debugging PRIVATE fmt)
-target_link_libraries(correlations PRIVATE fmt)
-
-
-# Link OpenMP if found
-# NOTE: Remove OpenMP If I end up not using it
-if(OpenMP_CXX_FOUND)
-    target_link_libraries(main PRIVATE OpenMP::OpenMP_CXX)
-    target_link_libraries(debugging PRIVATE OpenMP::OpenMP_CXX)
-endif()
-
-# --- Custom Targets ---
-add_custom_target(analyze
-    COMMAND python3 ${CMAKE_SOURCE_DIR}/scripts/analyze.py
-    WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-    COMMENT "Running analysis script"
-)

@@ -1,5 +1,4 @@
 #include "Lattice.h"
-#include "reactions.h"
 #include "IOHandler.h"
 
 

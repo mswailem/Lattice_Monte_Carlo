@@ -1,0 +1,1 @@
+/home/mswailem/Downloads/emsdk/upstream/emscripten/em++ -O3 "-sEXPORTED_RUNTIME_METHODS=['FS','callMain']" -sMODULARIZE=1 -sALLOW_MEMORY_GROWTH=1 @CMakeFiles/coagulation_wasm.dir/objects1.rsp -o coagulation.js @CMakeFiles/coagulation_wasm.dir/linkLibs.rsp

@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"/home/mswailem/personal_projects/popDyn/web_build/_deps/libhdf5-wasm-subbuild/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

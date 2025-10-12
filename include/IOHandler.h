@@ -1,46 +1,43 @@
 #ifndef IOHANDLER_H
 #define IOHANDLER_H
 
-#include <iostream>
 #include <string>
-#include <fstream>
-#include "Lattice.h"
-#include <memory>
+#include <vector>
+#include "highfive/H5File.hpp"
+#include <filesystem>
 
-// TODO: Add more outpout methods, like outputting propensities, correlations, movies
-// TODO: Implement it so that each species gets its own output file
-// TODO: Comment this code nicely
-
-
-// Forward declaration for spdlog logger
-namespace spdlog {
-    class logger;
-}
+// Forward declarations
+class Lattice;
+class Reaction;
 
 class IOHandler {
-	
-	public:
-		IOHandler(const std::string &path, const std::string &filename = "");
-		~IOHandler();
-		void set_output_loggers(std::vector<std::string> filetypes);
-		void print_output(int t, Lattice& lattice, bool print_header = false, bool reset_after_printing = true);
+public:
+    /// @brief Constructs the handler and creates/opens the HDF5 file.
+    /// @param filepath Path to the output file (e.g., "output/run1.h5").
+    IOHandler(const std::string& filepath);
 
-	private:
-		// Private members
-		std::string m_path;
-		std::string m_line = "";
-		std::string m_filename;
-		std::vector<std::string> m_filetypes;
-		std::unordered_map<std::string, std::ofstream> m_files;
-		std::unordered_map<std::string, std::shared_ptr<spdlog::logger>> m_loggers;
+    /// @brief Writes simulation parameters and sets up the HDF5 file structure.
+    /// This should be called ONCE after the Lattice is fully initialized.
+    void initialize_file(const Lattice& lattice);
 
-		// Private methods
-		void print_lattice(int t, Lattice& lattice);
-		void print_N(int t, Lattice& lattice);
-		void print_reactions(int t, Lattice& lattice, bool reset_after_printing = true);
-		void print_usage();
+    /// @brief Appends a single row of time-series data (species counts, reaction counts).
+    void write_timeseries_data(int t, const Lattice& lattice);
 
-	public:
+    /// @brief Saves a full, n-dimensional snapshot of the lattice state.
+    void write_lattice_snapshot(int t, const Lattice& lattice);
+
+private:
+	static const std::string& create_parent_directories(const std::string& filepath);
+
+    HighFive::File m_file; // The HDF5 file object
+
+    // Cached names for quick lookup
+    std::vector<std::string> m_species_names;
+    std::vector<std::string> m_reaction_names;
+
+    // Keep track of the current size of our timeseries data
+    size_t m_timeseries_row_index = 0;
 };
 
-#endif // !IOHANDLER_H
+#endif // IOHANDLER_H
+

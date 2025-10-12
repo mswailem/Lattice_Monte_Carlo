@@ -1,169 +1,125 @@
 #include "IOHandler.h"
-#include <filesystem>
-#include "spdlog/spdlog.h"
-#include "spdlog/sinks/basic_file_sink.h"
-#include "spdlog/sinks/stdout_color_sinks.h"
-#include "fmt/core.h"
-#include "fmt/ranges.h"
+#include "Lattice.h"
+#include "Reaction.h"
+#include <spdlog/fmt/fmt.h>
 
-// TODO: For now I am using cxxopts in the main src file to handle command line arguments, but I might also want to implement a way to using a config file?
+namespace fs = std::filesystem;
 
-IOHandler::IOHandler(const std::string &path, const std::string &filename) : 
-	m_path(path), m_filename(filename)
-{
-	m_line = "";
-	if (m_path.empty()) {
-		// Create a console logger if no path is provided
-        m_loggers["console"] = spdlog::stdout_color_mt("console");
-		m_loggers["console"]->set_pattern("%v"); // The following line removes that pattern to only log the message itself.
-	}
+const std::string& IOHandler::create_parent_directories(const std::string& filepath) {
+    // Convert the string path to a filesystem path object
+    fs::path path_obj(filepath);
+
+    // Check if the path has a parent directory
+    if (path_obj.has_parent_path()) {
+        fs::path parent_dir = path_obj.parent_path();
+
+        // Create the directory and any necessary intermediate directories.
+        // This function does nothing if the directory already exists.
+        fs::create_directories(parent_dir);
+    }
+    // Return the original path to be passed to the next constructor
+    return filepath;
 }
 
-IOHandler::~IOHandler() {
-	spdlog::drop_all(); // Clean up loggers
+IOHandler::IOHandler(const std::string& filepath)
+    : m_file(create_parent_directories(filepath), // This now runs first!
+             HighFive::File::ReadWrite | HighFive::File::Create | HighFive::File::Truncate) {
+    // The constructor body can remain empty or contain other logic
 }
 
-void IOHandler::print_output(int t, Lattice& lattice, bool print_header, bool reset_after_printing) {
-	for (const auto& filetype : m_filetypes) {
-		if (filetype == "N") {
-			print_N(t, lattice);
-		} else if (filetype == "reactions") {
-			// Pass the reset flag along to the specific function that needs it.
-			print_reactions(t, lattice, reset_after_printing);
-		} else if (filetype == "lattice") {
-			print_lattice(t, lattice);
-		}
-	}
-}
+void IOHandler::initialize_file(const Lattice& lattice) {
+    // --- Store Parameters and Metadata ---
+    auto params_group = m_file.createGroup("parameters");
+    params_group.createAttribute("dimension", lattice.get_d());
+    params_group.createAttribute("linear_size", lattice.get_L());
+    params_group.createAttribute("site_capacity", lattice.get_K());
 
-void IOHandler::set_output_loggers(std::vector<std::string> filetypes) {
-	m_filetypes = filetypes;
+    // --- Prepare Datasets for Timeseries Data ---
+    auto ts_group = m_file.createGroup("timeseries");
 
-	if (m_path.empty()) {
-		return;
-	}
+    // --- Create a dedicated group for each reaction ---
+    auto reactions_group = ts_group.createGroup("reactions");
 
-	for (auto &filetype : filetypes) {
-		const std::filesystem::path full_path = std::filesystem::path(m_path) / filetype / m_filename;
-		std::filesystem::create_directories(full_path.parent_path());
-		m_loggers[filetype] = spdlog::basic_logger_mt(filetype, full_path.string());
-		m_loggers[filetype]->set_pattern("%v"); // The following line removes that pattern to only log the message itself.
-	}
-}
+    // CORRECTED: Create properties for 1D extendable datasets
+    HighFive::DataSetCreateProps props;
+    props.add(HighFive::Chunking(std::vector<hsize_t>{128}));
 
-void IOHandler::print_lattice(int t, Lattice& lattice) {
-    // Determine which logger to use: a specific file or the console fallback.
-    std::shared_ptr<spdlog::logger> logger;
-    if (m_loggers.count("lattice")) {
-        logger = m_loggers["lattice"];
-    } else if (m_loggers.count("console")) {
-        logger = m_loggers["console"];
-    } else {
-        return; // No suitable logger found.
+    for (const auto& r_ptr : lattice.get_reactions_view()) {
+        m_reaction_names.push_back(r_ptr->get_name());
+        auto reaction_group = reactions_group.createGroup(r_ptr->get_name());
+        reaction_group.createAttribute("rate", r_ptr->get_propensity());
+
+        // Create an extendable dataset for this specific reaction's counts (1D).
+        reaction_group.createDataSet<int>("counts", HighFive::DataSpace({0}, {HighFive::DataSpace::UNLIMITED}), props);
     }
 
-	int L = lattice.get_L();
-	int d = lattice.get_d();
-	int num_sites = static_cast<int>(pow(L, d));
-	std::unordered_map<std::string, Species>& species = lattice.get_species();
+    // Use the 1D properties for the 1D 'time' dataset.
+    ts_group.createDataSet<int>("time", HighFive::DataSpace({0}, {HighFive::DataSpace::UNLIMITED}), props);
 
-	// Use a static bool to ensure the header is only printed once per run.
-	static bool header_written = false;
-	if (!header_written) {
-		std::string header = "Time,Species name";
-		for (int i = 0; i < num_sites; ++i) {
-			header += fmt::format(",{}", i);
-		}
-		logger->info(header);
-		header_written = true;
-	}
+	auto populations_group = ts_group.createGroup("populations");
 
-	// Build and log data rows for each species.
-	for (const auto& [name, sp] : species) {
-		std::string data_row = fmt::format("{},{}", t, name);
-		for (int i = 0; i < num_sites; i++) {
-			data_row += fmt::format(",{}", sp.get_n_x(i));
-		}
-		logger->info(data_row);
-	}
-}
+	for (const auto& s_ptr : lattice.get_species_view()) {
+        m_species_names.push_back(s_ptr->get_name());
 
-void IOHandler::print_N(int t, Lattice& lattice) {
-    // Determine which logger to use: a specific file or the console fallback.
-    std::shared_ptr<spdlog::logger> logger;
-    if (m_loggers.count("N")) {
-        logger = m_loggers["N"];
-    } else if (m_loggers.count("console")) {
-        logger = m_loggers["console"];
-    } else {
-        return; // No suitable logger found.
+        // Create an extendable dataset for this specific reaction's counts (1D).
+        populations_group.createDataSet<int>(s_ptr->get_name(), HighFive::DataSpace({0}, {HighFive::DataSpace::UNLIMITED}), props);
     }
 
-	// Use a static bool to ensure the header is only printed once per run.
-	static bool header_written = false;
-	if (!header_written) {
-		std::vector<std::string> headers;
-		headers.push_back("Time");
-		for (const auto& [name, species] : lattice.get_species()) {
-			headers.push_back(name);
-		}
-		// Use fmt::join to create a clean, comma-separated header string.
-		logger->info("{}", fmt::join(headers, ","));
-		header_written = true;
-	}
-
-	// Build the data row string.
-	std::string data_row = fmt::format("{},", t);
-	for (const auto& [name, species] : lattice.get_species()) {
-		data_row += fmt::format("{},", species.get_N());
-	}
-	data_row.pop_back(); // Remove the trailing comma.
-
-	// Log the complete row.
-	logger->info(data_row);
+    // --- Prepare Group for Lattice Snapshots ---
+    m_file.createGroup("snapshots");
 }
 
-void IOHandler::print_reactions(int t, Lattice& lattice, bool reset_after_printing) {
-    // Determine which logger to use.
-    std::shared_ptr<spdlog::logger> logger;
-    if (m_loggers.count("reactions")) {
-        logger = m_loggers["reactions"];
-    } else if (m_loggers.count("console")) {
-        logger = m_loggers["console"];
-    } else {
-        return; // TODO: Implement error message here.
+void IOHandler::write_timeseries_data(int t, const Lattice& lattice) {
+    // --- Extend and Write Time and Population Data ---
+    auto time_ds = m_file.getDataSet("/timeseries/time");
+
+    m_timeseries_row_index++; // Increment the shared row index
+    time_ds.resize({m_timeseries_row_index});
+	time_ds.select({m_timeseries_row_index - 1}, {1}).write(t);
+
+    // --- Extend and Write Reaction Count Data ---
+    for (const auto& r_ptr : lattice.get_reactions_view()) {
+        std::string dset_path = fmt::format("timeseries/reactions/{}/counts", r_ptr->get_name());
+        auto reaction_ds = m_file.getDataSet(dset_path);
+        
+        reaction_ds.resize({m_timeseries_row_index});
+        reaction_ds.select({m_timeseries_row_index - 1}, {1}).write(r_ptr->get_number());
     }
 
-	std::unordered_map<std::string, Species>& species = lattice.get_species();
+	for (const auto& s_ptr : lattice.get_species_view()) {
+        std::string dset_path = fmt::format("timeseries/populations/{}", s_ptr->get_name());
+        auto species_ds = m_file.getDataSet(dset_path);
+        
+        species_ds.resize({m_timeseries_row_index});
+        species_ds.select({m_timeseries_row_index - 1}, {1}).write(s_ptr->get_N());
+    }
 
-	// Use a static bool to ensure the header is only printed once.
-	static bool header_written = false;
-	if (!header_written) {
-		std::vector<std::string> headers;
-		headers.push_back("Time");
-		for (auto& [name, sp] : species) {
-			headers.push_back(name); // Column for particle count
-			for (auto& r : sp.get_reactions()) {
-				headers.push_back(fmt::format("{} {}", name, r.get_name()));
-			}
-		}
-		logger->info("{}", fmt::join(headers, ","));
-		header_written = true;
-	}
-
-	std::string data_row = fmt::format("{},", t);
-	for (auto& [name, sp] : species) {
-		data_row += fmt::format("{},", sp.get_N_prev());
-		for (const auto& r : sp.get_reactions()) {
-			data_row += fmt::format("{},", r.get_number());
-		}
-	}
-	data_row.pop_back(); // Remove the final trailing comma.
-
-	// Log the formatted row to the selected logger (file or console).
-	logger->info(data_row);
-
-	if (reset_after_printing) {
-		lattice.reset_reaction_numbers();
-	}
+    m_file.flush();
 }
+
+// write_lattice_snapshot remains unchanged
+void IOHandler::write_lattice_snapshot(int t, const Lattice& lattice) {
+    // Create a new group for this specific timestep, e.g., "/snapshots/t_100"
+    auto snapshot_group = m_file.createGroup(fmt::format("/snapshots/t_{}", t));
+
+    // Define the dimensions of the lattice (e.g., {100, 100} for a 2D 100x100 lattice)
+    std::vector<size_t> dims;
+    for (int i = 0; i < lattice.get_d(); ++i) {
+        dims.push_back(static_cast<size_t>(lattice.get_L()));
+    }
+    // If lattice is 0D, dims would be empty. Make it a single value.
+    if (dims.empty()) {
+        dims.push_back(1);
+    }
+
+    // For each species, write its n_x vector as a dataset, correctly shaped.
+    for (const auto& s_ptr : lattice.get_species_view()) {
+        auto dataset = snapshot_group.createDataSet<int>(s_ptr->get_name(), HighFive::DataSpace(dims));
+        // HighFive can write directly from the vector's data pointer.
+        dataset.write_raw(s_ptr->get_n_x_view().data());
+    }
+
+    m_file.flush();
+}
+
+

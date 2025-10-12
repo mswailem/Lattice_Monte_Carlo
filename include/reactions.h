@@ -4,8 +4,6 @@
 #include "Lattice.h"
 #include "Reaction.h"
 
-// TODO: Perhaps change the whole structure of my project to use QT signals and slots?
-
 // Birth reaction A->2A
 inline void birth_reaction(Lattice &lattice, Species &species) {
 	int site = lattice.get_selected_site();

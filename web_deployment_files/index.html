@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lattice Monte Carlo</title>
+    <style>
+        body { font-family: sans-serif; margin: 2em; }
+        #controls { margin-bottom: 1em; }
+        #plot-div { width: 800px; height: 500px; }
+    </style>
+    <script src="https://cdn.plot.ly/plotly-2.12.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hdf5-js@0.1.1/dist/hdf5.js"></script>
+</head>
+<body>
+    <h1>Lattice Monte Carlo Simulation</h1>
+    
+    <div id="controls">
+        <label for="L">Lattice Size (L):</label>
+        <input type="number" id="L" value="100">
+        
+        <label for="n0">Initial Particles (n0):</label>
+        <input type="number" id="n0" value="100">
+        
+        <label for="t_max">Max Time (t_max):</label>
+        <input type="number" id="t_max" value="1000">
+        
+        <button id="run-button">Run Simulation</button>
+    </div>
+
+    <p id="status">Ready. Click "Run Simulation".</p>
+    
+    <div id="plot-div"></div>
+
+    <script src="coagulation.js"></script>
+    <script src="scripts/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "/home/mswailem/personal_projects/popDyn/web_build/_deps/libhdf5-wasm-subbuild/CMakeFiles/libhdf5-wasm-populate"
+		},
+		{
+			"file" : "/home/mswailem/personal_projects/popDyn/web_build/_deps/libhdf5-wasm-subbuild/CMakeFiles/libhdf5-wasm-populate.rule"
+		},
+		{
+			"file" : "/home/mswailem/personal_projects/popDyn/web_build/_deps/libhdf5-wasm-subbuild/CMakeFiles/libhdf5-wasm-populate-complete.rule"
+		},
+		{
+			"file" : "/home/mswailem/personal_projects/popDyn/web_build/_deps/libhdf5-wasm-subbuild/libhdf5-wasm-populate-prefix/src/libhdf5-wasm-populate-stamp/libhdf5-wasm-populate-build.rule"
+		},
+		{
+			"file" : "/home/mswailem/personal_projects/popDyn/web_build/_deps/libhdf5-wasm-subbuild/libhdf5-wasm-populate-prefix/src/libhdf5-wasm-populate-stamp/libhdf5-wasm-populate-configure.rule"
+		},
+		{
+			"file" : "/home/mswailem/personal_projects/popDyn/web_build/_deps/libhdf5-wasm-subbuild/libhdf5-wasm-populate-prefix/src/libhdf5-wasm-populate-stamp/libhdf5-wasm-populate-download.rule"
+		},
+		{
+			"file" : "/home/mswailem/personal_projects/popDyn/web_build/_deps/libhdf5-wasm-subbuild/libhdf5-wasm-populate-prefix/src/libhdf5-wasm-populate-stamp/libhdf5-wasm-populate-install.rule"
+		},
+		{
+			"file" : "/home/mswailem/personal_projects/popDyn/web_build/_deps/libhdf5-wasm-subbuild/libhdf5-wasm-populate-prefix/src/libhdf5-wasm-populate-stamp/libhdf5-wasm-populate-mkdir.rule"
+		},
+		{
+			"file" : "/home/mswailem/personal_projects/popDyn/web_build/_deps/libhdf5-wasm-subbuild/libhdf5-wasm-populate-prefix/src/libhdf5-wasm-populate-stamp/libhdf5-wasm-populate-patch.rule"
+		},
+		{
+			"file" : "/home/mswailem/personal_projects/popDyn/web_build/_deps/libhdf5-wasm-subbuild/libhdf5-wasm-populate-prefix/src/libhdf5-wasm-populate-stamp/libhdf5-wasm-populate-test.rule"
+		},
+		{
+			"file" : "/home/mswailem/personal_projects/popDyn/web_build/_deps/libhdf5-wasm-subbuild/libhdf5-wasm-populate-prefix/src/libhdf5-wasm-populate-stamp/libhdf5-wasm-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"libhdf5-wasm-populate"
+		],
+		"name" : "libhdf5-wasm-populate"
+	}
+}

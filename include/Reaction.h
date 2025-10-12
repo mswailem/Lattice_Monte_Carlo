@@ -1,30 +1,43 @@
-#ifndef REACTIONS_H
-#define REACTIONS_H
+#ifndef REACTION_H
+#define REACTION_H
 
-#include <functional>
 #include <string>
+#include <vector>
 
-class Lattice;
-class Species;
+class Species; // Forward declaration to avoid circular dependency
+class Lattice; // Forward declaration to avoid circular dependency
 
-class Reaction {
-
- 	public:
-		Reaction(std::string name, std::function<bool(Lattice &lattice, Species &species)> condition, std::function<void(Lattice &lattice, Species &species)> change_state, double propensity);
-		~Reaction();
-		void execute(Lattice &lattice, Species &species); // Function to execture the reaction
-		double get_propensity() const { return m_propensity; }
-		std::string get_name() const { return m_name; }
-		int get_number() const { return m_number; }
-		void reset_number() { m_number = 0; }
-
-	private:
-		std::function<bool(Lattice &lattice, Species &species)> m_condition; // The function that checks the conditions for the reaction
-		std::function<void(Lattice &lattice, Species &species)> m_change_state; // The function that actually changes the state of the system by performing the reaction
-		double m_propensity; // The rate of the reaction
-		std::string m_name;
-		int m_number;
-
+enum class ComponentLocality {
+    ON_SITE,    // All reactants are on the same lattice site
+    NEIGHBORING // Reactants are on adjacent lattice sites
 };
 
-#endif
+// Represents a single component in a reaction (e.g., 'A' with stoichiometry 2, and which site it is to be changed from)
+struct ReactionComponent {
+    Species* species;
+    int stoichiometry;
+    ComponentLocality locality; 
+};
+
+// Defines where a multi-participant reaction can occur
+
+class Reaction {
+public:
+    std::string name;
+    std::vector<ReactionComponent> reactants;
+    std::vector<ReactionComponent> products;
+    double rate_constant;
+    int number_of_executions; // Counter for this reaction
+
+    Reaction(std::string name, std::vector<ReactionComponent> reactants, std::vector<ReactionComponent> products, double rate);
+	virtual ~Reaction();
+
+    void reset_number() { number_of_executions = 0; }
+    int get_number() const { return number_of_executions; }
+    const std::string& get_name() const { return name; }
+	const double get_propensity() const { return rate_constant; }
+	const int involves_species(Species* sp) const;
+	bool execute(Lattice& lattice);
+};
+
+#endif // REACTION_H
